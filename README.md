@@ -15,6 +15,6 @@ Tasks are on a sheet called `Tasks`. You can edit it in Excel: change a task or 
 
 ## Settings
 
-The application ID, OneDrive folder and file name are set near the top of the app's main script (`CLIENT_ID`, `FOLDER`, `FILE`). The application ID is a public identifier, not a secret. To lock sign-in to one person, set `OWNER` to the account code shown under **Account** in the app.
+The application ID, OneDrive folder and file name are set near the top of the app's main script (`CLIENT_ID`, `FOLDER`, `FILE`). The application ID is a public identifier, not a secret. Sign-in is locked to one account by `OWNER`. To change it, set `OWNER` to an empty string, sign in, and copy the account code shown under **Account**. The code is different for each application ID.
 
 Includes [JSZip](https://stuk.github.io/jszip/).
