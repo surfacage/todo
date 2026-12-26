@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Synthwave to-do</title>
+<meta name="claude:search" content="A simple to-do list app with a synthwave look: a striped neon sun, mountains and a glowing pink grid. Add tasks, tick them off, edit them in place, delete with undo, and filter by to do or done. Each person sees their own saved list. Also known as a todo app, task list or checklist, in a retro 80s outrun style.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--night:#170a33;--panel:#210f47;--line:#5a2f94;--ink:#fbeeff;--soft:#c9aee8;--pink:#ff4fb0;--cyan:#4ff0f5;--sun:#ffd35c;--h:330px}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font:17px/1.5 "Exo 2",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#170a33,#46125f calc(var(--h)*.6),#a82379 var(--h),#170a33 var(--h))}
+.scene svg{position:absolute;top:0;left:50%;width:auto;height:calc(var(--h) + 1px);aspect-ratio:1600/331;max-width:none;transform:translateX(-50%)}
+.floor{position:absolute;top:var(--h);left:0;right:0;bottom:0;overflow:hidden;perspective:260px;perspective-origin:50% 0;border-top:2px solid var(--pink);box-shadow:0 0 28px var(--pink)}
+.floor i{position:absolute;top:0;left:-100%;width:300%;height:1400px;transform-origin:50% 0;transform:rotateX(68deg);background:repeating-linear-gradient(90deg,#d43a9f 0 2px,transparent 2px 70px) 50% 0,repeating-linear-gradient(#d43a9f 0 2px,transparent 2px 70px)}
+.floor::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#170a3399 60%,var(--night))}
+main{width:min(620px,100% - 32px);margin:0 auto;padding:236px 0 72px}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+</style>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 1600 331">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe06b"/><stop offset=".55" stop-color="#ff7a5c"/><stop offset="1" stop-color="#ff3fa4"/></linearGradient>
+<mask id="m"><path fill="#fff" d="M600 80h400v96H600zM600 181h400v22H600zM600 210h400v19H600zM600 238h400v16H600zM600 265h400v12H600zM600 290h400v9H600z"/></mask></defs>
+<g fill="#fbeeff"><circle cx="470" cy="60" r="1.6"/><circle cx="560" cy="120" r="1.2"/><circle cx="640" cy="34" r="1.4"/><circle cx="980" cy="26" r="1.7"/><circle cx="1060" cy="110" r="1.3"/><circle cx="1150" cy="54" r="1.6"/><circle cx="1290" cy="96" r="1.3"/><circle cx="330" cy="100" r="1.5"/><circle cx="200" cy="44" r="1.3"/><circle cx="1430" cy="40" r="1.6"/></g>
+<circle cx="800" cy="215" r="125" fill="url(#s)" mask="url(#m)"/>
+<path fill="#5b1a78" d="M0 331V235l90-50 80 60 110-75 90 80 80-40 110 85 60 36zM1600 331V225l-80-50-100 70-90-60-110 75-70-35-110 75-60 31z"/>
+<path fill="#2a0f55" stroke="#4ff0f5" stroke-width="1.5" d="M-5 335v-60l120-50 90 60 100-50 120 62 90-25 130 63zM1605 335v-70l-110-35 -100 55-110-60-110 72-90-28-120 66z"/>
+</svg>
+<div class="floor"><i></i></div>
+</div>
+<main>
+<h1>To-do</h1>
+
+<style>
+.app{background:var(--panel);border:2px solid var(--pink);border-radius:14px;box-shadow:0 0 26px #ff4fb066,0 18px 40px #0008;overflow:hidden}
+#add{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+#new{flex:1;height:48px;padding:0 14px;background:#150830;border:1px solid var(--line);border-radius:8px}
+#new::placeholder{color:var(--soft)}
+#add button{height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--pink);color:#23052f;font-weight:600}
+#add button:hover{background:#ff7cc6}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
+nav button,.foot button,#toast button{min-height:44px;padding:0 12px;background:none;border:0;border-radius:8px;color:var(--soft)}
+nav button:hover,.foot button:hover{color:var(--ink)}
+nav [aria-pressed=true]{color:var(--cyan);font-weight:600;box-shadow:inset 0 -2px var(--cyan)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;padding:6px 8px;border-bottom:1px solid #3f2170}
+li label{flex:none;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+li input{appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--cyan);border-radius:6px;cursor:pointer;display:grid;place-items:center}
+li input:checked{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+li input:checked::after{content:"";width:6px;height:12px;margin-top:-3px;border:solid #150830;border-width:0 3px 3px 0;transform:rotate(45deg)}
+li textarea{flex:1;height:44px;padding:9px 6px;background:none;border:0;border-radius:6px;resize:none;overflow:hidden;line-height:26px}
+li.done textarea{color:var(--soft);text-decoration:line-through}
+li button{flex:none;width:44px;height:44px;background:none;border:0;border-radius:8px;color:var(--soft);display:grid;place-items:center}
+li button:hover{color:var(--pink)}
+#empty{margin:0;padding:38px 20px;text-align:center;color:var(--soft)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:52px;padding:4px 8px 4px 18px;color:var(--soft);font-size:15px}
+#note{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--night);color:var(--sun);text-align:center;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100% - 32px);padding:4px 6px 4px 18px;background:#150830;border:1px solid var(--cyan);border-radius:10px}
+#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast button{color:var(--cyan);font-weight:600}
+button,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:600px),(max-height:500px){
+:root{--h:190px}
+main{width:min(620px,100% - 20px);padding:126px 0 88px}
+.app{overflow:clip}
+#add{position:sticky;top:0;z-index:1;padding:10px;background:var(--panel)}
+nav{padding:4px 6px}
+nav button{flex:1;min-height:48px}
+li{padding:4px 2px}
+li label,li button{width:48px;height:48px}
+li textarea{margin-top:2px}
+.foot button{min-height:48px}
+#toast{left:10px;right:10px;bottom:12px;transform:none;max-width:none;justify-content:space-between}
+#toast button{min-height:48px;padding:0 18px}
+}
+</style>
+<div class="app">
+<form id="add"><input id="new" aria-label="New task" placeholder="Add a task" autocomplete="off" enterkeyhint="done" maxlength="500"><button>Add</button></form>
+<nav aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To do</button><button data-f="done" aria-pressed="false">Done</button></nav>
+<ul id="list"></ul>
+<p id="empty">Loading your list…</p>
+<div class="foot"><span id="count" aria-live="polite"></span><button id="clear" hidden>Clear done</button></div>
+</div>
+<p id="note" role="status" hidden></p>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id), list = $('list'), KEY = 'synthwave-todo';
+const items = new Map(), rows = new Map(), busy = new Map();
+let filter = 'all', loaded = false, store = null, last = null, toastTimer, undo = [], draftEdits = {};
+
+const note = t => { $('note').textContent = t || ''; $('note').hidden = !t; };
+const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------- drawing: rows are patched in place, never rebuilt ---------- */
+const fit = t => { if (t.offsetParent) { t.style.height = '44px'; t.style.height = Math.max(44, t.scrollHeight) + 'px'; } };
+
+function makeRow(id) {
+  const li = document.createElement('li');
+  li.innerHTML = '<label><input type="checkbox"></label><textarea rows="1" enterkeyhint="done" maxlength="500" aria-label="Edit task"></textarea><button type="button"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>';
+  const [box, text, del] = [li.querySelector('input'), li.querySelector('textarea'), li.querySelector('button')];
+  box.id = 'box-' + id; text.id = 'text-' + id;
+  box.onchange = () => save(id, { ...items.get(id), done: box.checked });
+  text.oninput = () => fit(text);
+  text.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); text.blur(); }
+    if (e.key === 'Escape') { text.value = items.get(id).text; text.blur(); }
+  };
+  text.onblur = () => {
+    const it = items.get(id); if (!it) return;
+    const v = text.value.replace(/\s+/g, ' ').trim();
+    if (v && v !== it.text) save(id, { ...it, text: v }); else { text.value = it.text; fit(text); }
+  };
+  del.onclick = () => removeAll([id]);
+  if (id in draftEdits) { text.value = draftEdits[id]; delete draftEdits[id]; setTimeout(() => text.focus()); li.keep = true; }
+  return li;
+}
+
+function render() {
+  for (const [id, li] of rows) if (!items.has(id)) { rows.delete(id); li.remove(); }
+  const all = [...items].sort((a, b) => a[1].at - b[1].at || (a[0] < b[0] ? -1 : 1));
+  let shown = 0, prev = null;
+  for (const [id, it] of all) {
+    let li = rows.get(id);
+    if (!li) { li = makeRow(id); rows.set(id, li); prev ? prev.after(li) : list.prepend(li); }
+    prev = li;
+    const box = li.querySelector('input'), text = li.querySelector('textarea');
+    box.checked = it.done; box.setAttribute('aria-label', 'Done: ' + it.text);
+    li.querySelector('button').setAttribute('aria-label', 'Delete: ' + it.text);
+    if (document.activeElement !== text && !li.keep) text.value = it.text;
+    li.keep = false;
+    li.classList.toggle('done', it.done);
+    li.hidden = filter === 'todo' ? it.done : filter === 'done' ? !it.done : false;
+    if (!li.hidden) { shown++; fit(text); }
+  }
+  const left = all.filter(x => !x[1].done).length;
+  $('count').textContent = loaded || all.length ? left + (left === 1 ? ' task left' : ' tasks left') : '';
+  $('clear').hidden = left === all.length;
+  $('empty').hidden = shown > 0;
+  $('empty').textContent = !loaded ? 'Loading your list…' : !all.length ? 'Nothing here yet. Add your first task above.'
+    : filter === 'done' ? 'Nothing done yet.' : 'All done. Enjoy the sunset.';
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.f === filter);
+}
+
+/* ---------- saving: one write at a time per task ---------- */
+let storeReady; const ready = new Promise(r => storeReady = r);
+
+function save(id, value) {
+  if (value) items.set(id, value); else items.delete(id);
+  render();
+  const job = (busy.get(id) || Promise.resolve()).then(() => ready).then(() => value ? store.set(id, value) : store.remove(id));
+  const tail = job.then(() => { if (busy.get(id) === tail) busy.delete(id); }, () => {
+    if (busy.get(id) === tail) busy.delete(id);
+    note('That change could not be saved. Check your connection and try again.');
+    if (last && !busy.has(id)) { last.has(id) ? items.set(id, last.get(id)) : items.delete(id); render(); }
+  });
+  busy.set(id, tail);
+}
+
+function receive(map) {
+  last = map; loaded = true;
+  for (const id of [...items.keys()]) if (!map.has(id) && !busy.has(id)) items.delete(id);
+  for (const [id, it] of map) if (!busy.has(id)) items.set(id, it);
+  render();
+}
+
+const clean = d => ({ text: String(d.text ?? ''), done: d.done === true, at: Number(d.at) || 0 });
+
+function useLocal() {
+  let map = new Map();
+  try { map = new Map(Object.entries(JSON.parse(localStorage.getItem(KEY)) || {}).map(([k, v]) => [k, clean(v)])); } catch {}
+  const write = () => localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(map)));
+  store = { set: async (id, v) => { map.set(id, v); write(); }, remove: async id => { map.delete(id); write(); } };
+  note('Your list is only being kept in this browser. Sign in to Claude to save it to your account.');
+  receive(new Map(map)); storeReady();
+}
+
+async function connect() {
+  const slow = setTimeout(() => note('Still connecting to your saved list…'), 10000);
+  try {
+    const [db, user] = window.claude?.use ? await Promise.all([claude.use('db'), claude.use('user')]) : [];
+    const me = db && user && await user.id();
+    if (!me) { clearTimeout(slow); return useLocal(); }
+    const base = 'data/users/' + me;
+    store = { set: (id, v) => db.doc(base + '/' + id).set(v), remove: id => db.doc(base + '/' + id).delete() };
+    storeReady();
+    db.collection(base).onSnapshot(s => {
+      clearTimeout(slow); if (!loaded) note('');
+      receive(new Map(s.docs.map(d => [d.id, clean(d.data())])));
+    }, () => { clearTimeout(slow); note('Could not reach your saved list. Reload the page to try again.'); });
+  } catch { clearTimeout(slow); if (!store) useLocal(); }
+}
+
+/* ---------- controls ---------- */
+function removeAll(ids) {
+  undo = ids.map(id => [id, items.get(id)]);
+  ids.forEach(id => save(id, null));
+  $('toast').firstElementChild.textContent = ids.length === 1 ? 'Task deleted' : ids.length + ' tasks deleted';
+  $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 7000);
+}
+$('toast').lastElementChild.onclick = () => { undo.forEach(([id, it]) => save(id, it)); undo = []; $('toast').hidden = true; };
+$('clear').onclick = () => removeAll([...items].filter(x => x[1].done).map(x => x[0]));
+$('add').onsubmit = e => {
+  e.preventDefault();
+  const text = $('new').value.replace(/\s+/g, ' ').trim();
+  if (text) { if (filter === 'done') filter = 'all'; save(newId(), { text, done: false, at: Date.now() }); }
+  $('new').value = ''; $('new').focus();
+};
+document.querySelector('nav').onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; render(); } };
+let width = 0;
+const ro = new ResizeObserver(() => { if (list.clientWidth !== width) { width = list.clientWidth; list.querySelectorAll('textarea').forEach(fit); } });
+ro.observe(list);
+
+/* keep what is being typed when a new version of the page loads */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => {
+  const a = document.activeElement, edits = {};
+  if (a?.id?.startsWith('text-')) edits[a.id.slice(5)] = a.value;
+  return { draft: $('new').value, filter, edits };
+});
+const start = d => {
+  if (d?.draft) $('new').value = d.draft;
+  if (d?.filter) filter = d.filter;
+  draftEdits = { ...d?.edits };
+  render(); connect();
+};
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
