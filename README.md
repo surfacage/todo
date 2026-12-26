@@ -1,6 +1,6 @@
 # Synthwave to-do
 
-A simple to-do list in a single file, `index.html`. Tasks are saved to `Code/todo/Todo.xlsx` in OneDrive. Without signing in, they stay in the browser.
+A simple to-do app with named lists as tabs, in a single file, `index.html`. Tasks are saved to `Code/todo/Todo.xlsx` in OneDrive. Without signing in, they stay in the browser.
 
 ## Setup
 
@@ -11,7 +11,7 @@ A simple to-do list in a single file, `index.html`. Tasks are saved to `Code/tod
 
 ## The workbook
 
-Tasks are on a sheet called `Tasks`. You can edit it in Excel: change a task or its status, add rows, or add your own columns. The app picks the changes up the next time it syncs. Each save rewrites the file, so extra sheets, formulas and formatting are not kept.
+Tasks are on a sheet called `Tasks`, and the tabs are on a sheet called `Lists`. You can edit them in Excel: change a task, its status or its list, add rows, or add your own columns to `Tasks`. A new name in the `List` column makes a new tab. The app picks the changes up the next time it syncs. Each save rewrites the file, so extra sheets, formulas and formatting are not kept.
 
 ## Settings
 

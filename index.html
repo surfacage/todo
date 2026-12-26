@@ -48,10 +48,21 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 #new::placeholder{color:var(--soft)}
 #add button{height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--pink);color:#23052f;font-weight:600}
 #add button:hover{background:#ff7cc6}
-nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
-nav button,.foot button,#toast button{min-height:44px;padding:0 12px;background:none;border:0;border-radius:8px;color:var(--soft)}
-nav button:hover,.foot button:hover{color:var(--ink)}
-nav [aria-pressed=true]{color:var(--cyan);font-weight:600;box-shadow:inset 0 -2px var(--cyan)}
+#tabs{display:flex;background:#150830;border-bottom:1px solid var(--line)}
+#lists{display:flex;overflow-x:auto;scrollbar-width:none}
+#lists::-webkit-scrollbar{display:none}
+#lists button,#newlist{flex:none;min-height:50px;background:none;border:0;color:var(--soft)}
+#lists button{padding:0 16px;white-space:nowrap}
+#lists button:focus-visible,#newlist:focus-visible{outline-offset:-3px}
+#lists button:hover,#newlist:hover{color:var(--ink)}
+#lists .on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--pink)}
+#lists .edit{padding:0 14px 0 2px;color:var(--soft);box-shadow:inset 0 3px var(--pink);background:var(--panel);display:grid;place-items:center;min-width:40px}
+#lists .n{margin-left:8px;color:var(--cyan);font-size:14px;font-weight:600}
+#newlist{width:50px;display:grid;place-items:center;color:var(--cyan)}
+#filter{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
+#filter button,.foot button,#toast button{min-height:44px;padding:0 12px;background:none;border:0;border-radius:8px;color:var(--soft)}
+#filter button:hover,.foot button:hover{color:var(--ink)}
+#filter [aria-pressed=true]{color:var(--cyan);font-weight:600;box-shadow:inset 0 -2px var(--cyan)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:flex-start;padding:6px 8px;border-bottom:1px solid #3f2170}
 li label{flex:none;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
@@ -62,6 +73,21 @@ li textarea{flex:1;height:44px;padding:9px 6px;background:none;border:0;border-r
 li.done textarea{color:var(--soft);text-decoration:line-through}
 li button{flex:none;width:44px;height:44px;background:none;border:0;border-radius:8px;color:var(--soft);display:grid;place-items:center}
 li button:hover{color:var(--pink)}
+.move{flex:none;position:relative;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);border-radius:8px}
+.move:hover{color:var(--cyan)}
+.move:focus-within{outline:2px solid var(--cyan);outline-offset:-2px}
+.move select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.move option{background:#150830;color:var(--ink)}
+#dlg{width:min(420px,100% - 32px);padding:22px;background:var(--panel);color:var(--ink);border:2px solid var(--pink);border-radius:14px;box-shadow:0 0 26px #ff4fb066}
+#dlg::backdrop{background:#0b0420cc}
+#dlg h2{margin:0 0 14px;font-size:20px;line-height:1.3}
+#listname{width:100%;height:48px;padding:0 14px;background:#150830;border:1px solid var(--line);border-radius:8px}
+#listname::placeholder{color:var(--soft)}
+#listerr{margin:10px 0 0;color:var(--sun);font-size:15px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.acts button{min-height:46px;padding:0 14px;background:none;border:0;border-radius:8px;color:var(--soft);white-space:nowrap}
+#dellist{margin-right:auto;color:var(--sun)}
+#savelist{background:var(--pink);color:#23052f;font-weight:600;padding:0 20px}
 #empty{margin:0;padding:38px 20px;text-align:center;color:var(--soft)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:52px;padding:4px 8px 4px 18px;color:var(--soft);font-size:15px}
 #sync{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:6px 8px 6px 18px;min-height:56px;border-radius:10px;background:var(--night);color:var(--soft);font-size:15px}
@@ -81,11 +107,13 @@ button,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :root{--h:190px}
 main{width:min(620px,100% - 20px);padding:126px 0 88px}
 .app{overflow:clip}
-#add{position:sticky;top:0;z-index:1;padding:10px;background:var(--panel)}
-nav{padding:4px 6px}
-nav button{flex:1;min-height:48px}
+.bar{position:sticky;top:0;z-index:1;background:var(--panel)}
+#add{padding:10px}
+#filter{padding:4px 6px}
+#filter button{flex:1;min-height:48px}
 li{padding:4px 2px}
 li label,li button{width:48px;height:48px}
+.move{height:48px}
 li textarea{margin-top:2px}
 .foot button{min-height:48px}
 #toast{left:10px;right:10px;bottom:12px;transform:none;max-width:none;justify-content:space-between}
@@ -93,8 +121,11 @@ li textarea{margin-top:2px}
 }
 </style>
 <div class="app">
+<div class="bar">
+<div id="tabs"><nav id="lists" aria-label="Lists"></nav><button id="newlist" type="button" aria-label="New list" title="New list"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg></button></div>
 <form id="add"><input id="new" aria-label="New task" placeholder="Add a task" autocomplete="off" enterkeyhint="done" maxlength="500"><button>Add</button></form>
-<nav aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To do</button><button data-f="done" aria-pressed="false">Done</button></nav>
+</div>
+<nav id="filter" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To do</button><button data-f="done" aria-pressed="false">Done</button></nav>
 <ul id="list"></ul>
 <p id="empty">Loading your list…</p>
 <div class="foot"><span id="count" aria-live="polite"></span><button id="clear" hidden>Clear done</button></div>
@@ -106,6 +137,12 @@ li textarea{margin-top:2px}
 <p class="links"><a id="book" target="_blank" rel="noopener" hidden>Open workbook</a><button id="signout">Sign out</button></p>
 </details>
 </main>
+<dialog id="dlg" aria-labelledby="dlgtitle"><form id="listform">
+<h2 id="dlgtitle"></h2>
+<input id="listname" aria-label="List name" placeholder="Shopping, House, Messages" maxlength="40" autocomplete="off" enterkeyhint="done">
+<p id="listerr" role="alert" hidden></p>
+<div class="acts"><button id="dellist" type="button">Delete list</button><button id="cancel" type="button">Cancel</button><button id="savelist"></button></div>
+</form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 
 <script>/*!
@@ -142,10 +179,14 @@ const txt=v=>String(v??'').replace(/_x000D_/g,'').replace(/\r\n?/g,'\n').replace
 const line=v=>txt(v).replace(/\s+/g,' ');
 
 /* ---------- tasks ---------- */
+// every task belongs to a list. HOME is the list a new workbook starts with, and it can be renamed like any other
+const HOME={id:'main',name:'General',at:1,updated:'1970-01-01T00:00:00.000Z'};
+const normList=l=>({id:txt(l.id)||uid(),name:line(l.name).slice(0,40),at:Number(l.at)||Date.now(),updated:txt(l.updated)||new Date().toISOString()});
+const key=name=>line(name).toLowerCase();
 // `at` sets the order and `added` is the day shown in the workbook
 function normTask(i){const x={};for(const k of Object.keys(i.extra||{}).sort()){const v=txt(i.extra[k]);if(v)x[k]=v}
   const at=Number(i.at)||Date.now();
-  return{id:txt(i.id)||uid(),text:line(i.text),done:i.done===true,at,added:/^\d{4}-\d\d-\d\d$/.test(i.added||'')?i.added:day(at),updated:txt(i.updated)||new Date().toISOString(),extra:x}}
+  return{id:txt(i.id)||uid(),text:line(i.text),done:i.done===true,list:txt(i.list)||HOME.id,at,added:/^\d{4}-\d\d-\d\d$/.test(i.added||'')?i.added:day(at),updated:txt(i.updated)||new Date().toISOString(),extra:x}}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const byOrder=(a,b)=>a.at-b.at||(a.id<b.id?-1:1);
 const sameSet=(a,b)=>same([...a].sort(byOrder),[...b].sort(byOrder));
@@ -155,6 +196,13 @@ function mergeList(base,local,remote){ // three-way merge by id: only real edits
     if(same(l,r)||same(l,b))v=r;else if(same(r,b))v=l;else if(!l||!r)v=l||r;else v=l.updated>r.updated?l:r;
     if(v)out.push(v)}
   return out}
+
+// names stay unique, there is always a list, and no task is left without one
+function tidy(tasks,lists){
+  const byName=new Map(),to=new Map(),out=[];
+  for(const l of[...lists].sort(byOrder)){const k=key(l.name),first=byName.get(k);if(first)to.set(l.id,first);else{byName.set(k,l.id);to.set(l.id,l.id);out.push(l)}}
+  if(!out.length){out.push(HOME);to.set(HOME.id,HOME.id)}
+  return{lists:out,tasks:tasks.map(t=>{const id=to.get(t.list)||out[0].id;return id===t.list?t:{...t,list:id}})}}
 
 /* ---------- xlsx ---------- */
 const X=s=>txt(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -170,36 +218,55 @@ function sheetXml(cols,rows,validations=''){ // cols: {h,w,hidden,type}
     return`<c r="${ref}" s="3" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
   const all=[cols.map(c=>c.h),...rows];
   return HEAD+`<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"${c.hidden?' hidden="1"':''}/>`).join('')}</cols><sheetData>${all.map((r,i)=>`<row r="${i+1}">${r.map((v,c)=>cell(v,c,i+1)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}${all.length}"/>${validations}</worksheet>`}
-async function writeXlsx(tasks){
+async function writeXlsx({tasks,lists}){
+  const nameOf=new Map(lists.map(l=>[l.id,l.name]));
   const extra=[...new Set(tasks.flatMap(i=>Object.keys(i.extra)))].sort();
-  const cols=[{h:'Task',w:60},{h:'Status',w:11},{h:'Added',w:13,type:'date'},...extra.map(h=>({h,w:18})),{h:'Order',w:18,hidden:1},{h:'Updated',w:24,hidden:1},{h:'ID',w:20,hidden:1}];
-  const rows=[...tasks].sort(byOrder).map(i=>[i.text,i.done?'Done':'To do',i.added,...extra.map(h=>i.extra[h]||''),String(i.at),i.updated,i.id]);
+  const cols=[{h:'Task',w:60},{h:'Status',w:11},{h:'List',w:18},{h:'Added',w:13,type:'date'},...extra.map(h=>({h,w:18})),{h:'Order',w:18,hidden:1},{h:'Updated',w:24,hidden:1},{h:'ID',w:20,hidden:1}];
+  const rows=[...tasks].sort(byOrder).map(i=>[i.text,i.done?'Done':'To do',nameOf.get(i.list),i.added,...extra.map(h=>i.extra[h]||''),String(i.at),i.updated,i.id]);
+  const lcols=[{h:'List',w:30},{h:'Order',w:18,hidden:1},{h:'Updated',w:24,hidden:1},{h:'ID',w:20,hidden:1}];
+  const lrows=[...lists].sort(byOrder).map(l=>[l.name,String(l.at),l.updated,l.id]);
   const z=new JSZip(),O='http://schemas.openxmlformats.org/',P='application/vnd.openxmlformats-officedocument.spreadsheetml.';
-  z.file('[Content_Types].xml',HEAD+`<Types xmlns="${O}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${P}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${P}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${P}styles+xml"/></Types>`);
+  z.file('[Content_Types].xml',HEAD+`<Types xmlns="${O}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${P}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${P}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${P}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${P}styles+xml"/></Types>`);
   z.file('_rels/.rels',HEAD+`<Relationships xmlns="${O}package/2006/relationships"><Relationship Id="rId1" Type="${O}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
-  z.file('xl/workbook.xml',HEAD+`<workbook ${NS} xmlns:r="${O}officeDocument/2006/relationships"><sheets><sheet name="Tasks" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Tasks!$A$1:$${colName(cols.length-1)}$${rows.length+1}</definedName></definedNames></workbook>`);
-  z.file('xl/_rels/workbook.xml.rels',HEAD+`<Relationships xmlns="${O}package/2006/relationships"><Relationship Id="rId1" Type="${O}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  z.file('xl/workbook.xml',HEAD+`<workbook ${NS} xmlns:r="${O}officeDocument/2006/relationships"><sheets><sheet name="Tasks" sheetId="1" r:id="rId1"/><sheet name="Lists" sheetId="2" r:id="rId3"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Tasks!$A$1:$${colName(cols.length-1)}$${rows.length+1}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Lists!$A$1:$${colName(lcols.length-1)}$${lrows.length+1}</definedName></definedNames></workbook>`);
+  z.file('xl/_rels/workbook.xml.rels',HEAD+`<Relationships xmlns="${O}package/2006/relationships"><Relationship Id="rId1" Type="${O}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId3" Type="${O}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`);
   z.file('xl/styles.xml',HEAD+`<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF46125F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   z.file('xl/worksheets/sheet1.xml',sheetXml(cols,rows,`<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="B2:B5000"><formula1>"To do,Done"</formula1></dataValidation></dataValidations>`));
+  z.file('xl/worksheets/sheet2.xml',sheetXml(lcols,lrows));
   return z.generateAsync({type:'arraybuffer',compression:'DEFLATE'})}
-async function readXlsx(buf){ // also copes with files re-saved by Excel
+async function readXlsx(buf,known){ // also copes with files re-saved by Excel. known: the lists it held at the last sync
   const z=await JSZip.loadAsync(buf),xml=async p=>{const f=z.file(p);return f?new DOMParser().parseFromString(await f.async('string'),'application/xml'):null};
   const T=(n,t)=>[...n.getElementsByTagNameNS('*',t)];const str=n=>T(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
   const wb=await xml('xl/workbook.xml'),rel=await xml('xl/_rels/workbook.xml.rels');if(!wb||!rel)throw Error('The workbook could not be read.');
   const ss=await xml('xl/sharedStrings.xml'),shared=ss?T(ss,'si').map(str):[];
   const target=Object.fromEntries(T(rel,'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
-  const s=T(wb,'sheet').find(s=>s.getAttribute('name').trim().toLowerCase()==='tasks');
-  const p=s&&target[s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id')];
-  const d=p&&await xml(p.startsWith('/')?p.slice(1):'xl/'+p);if(!d)throw Error('The workbook has no sheet called Tasks, so it was left untouched.');
-  const grid=T(d,'row').map(row=>{const o=[];let c=-1;for(const e of T(row,'c')){const ref=/^[A-Z]+/.exec(e.getAttribute('r')||'');c=ref?[...ref[0]].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1:c+1;
-    const t=e.getAttribute('t'),v=T(e,'v')[0]?.textContent??'';o[c]=t==='s'?shared[+v]??'':t==='inlineStr'?str(e):t==='e'?'':v}return o});
-  const h=Array.from(grid.shift()||[],x=>txt(x));if(!h.includes('Task'))throw Error('The Tasks sheet has no Task column, so it was left untouched.');
-  const known=new Set(['Task','Status','Added','Order','Updated','ID']),seen=new Set(),now=Date.now();let minted=false;
-  const tasks=grid.map(r=>Object.fromEntries(h.map((k,i)=>[k,txt(r[i])]).filter(([k])=>k))).filter(r=>r.Task).map((r,n)=>{
+  const load=async name=>{const s=T(wb,'sheet').find(s=>s.getAttribute('name').trim().toLowerCase()===name);if(!s)return null;
+    const p=target[s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id')];
+    const d=p&&await xml(p.startsWith('/')?p.slice(1):'xl/'+p);if(!d)return null;
+    const grid=T(d,'row').map(row=>{const o=[];let c=-1;for(const e of T(row,'c')){const ref=/^[A-Z]+/.exec(e.getAttribute('r')||'');c=ref?[...ref[0]].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1:c+1;
+      const t=e.getAttribute('t'),v=T(e,'v')[0]?.textContent??'';o[c]=t==='s'?shared[+v]??'':t==='inlineStr'?str(e):t==='e'?'':v}return o});
+    const h=Array.from(grid.shift()||[],x=>txt(x));
+    return{h,rows:grid.map(r=>Object.fromEntries(h.map((k,i)=>[k,txt(r[i])]).filter(([k])=>k)))}};
+  const sheet=await load('tasks');if(!sheet)throw Error('The workbook has no sheet called Tasks, so it was left untouched.');
+  if(!sheet.h.includes('Task'))throw Error('The Tasks sheet has no Task column, so it was left untouched.');
+  const now=Date.now(),listSheet=await load('lists');let minted=false,lists;
+  // a list typed in Excel gets its id from its name, so every device gives it the same one
+  if(listSheet?.h.includes('List')){const seen=new Set();lists=listSheet.rows.filter(r=>line(r.List)).map((r,n)=>{
+    let id=r.ID;if(!id||seen.has(id)){id='n:'+key(r.List);minted=true;r.Order=''}seen.add(id);if(!Number(r.Order)||!r.Updated)minted=true;
+    return normList({id,name:r.List,at:Number(r.Order)||now+n,updated:r.Updated})})}
+  else{lists=[...known];if(sheet.h.includes('List')||lists.length>1)minted=true} // saved by a version of the app without lists
+  if(!lists.length){lists=[HOME];minted=true}
+  const first=[...lists].sort(byOrder)[0].id,byName=new Map();
+  for(const l of[...lists].sort(byOrder))if(!byName.has(key(l.name)))byName.set(key(l.name),l.id);
+  for(const l of known)if(!byName.has(key(l.name))&&lists.some(x=>x.id===l.id))byName.set(key(l.name),l.id); // renamed on the Lists sheet
+  const listOf=name=>{name=line(name).slice(0,40);if(!name)return first;const k=key(name);
+    if(!byName.has(k)){const l=normList({id:'n:'+k,name,at:now+lists.length});if(lists.some(x=>x.id===l.id))l.id=uid();lists.push(l);byName.set(k,l.id);minted=true}return byName.get(k)};
+  const own=new Set(['Task','Status','List','Added','Order','Updated','ID']),seen=new Set();
+  const tasks=sheet.rows.filter(r=>r.Task).map((r,n)=>{
     let id=r.ID;if(!id||seen.has(id)){id=uid();minted=true;r.Order=''}seen.add(id); // a row typed or copied in Excel
     if(!Number(r.Order)||!r.Updated)minted=true;
-    return normTask({id,text:r.Task,done:/^(done|yes|true|1|x|complete)/i.test(r.Status||''),at:Number(r.Order)||now+n,added:fromDate(r.Added),updated:r.Updated,extra:Object.fromEntries(Object.entries(r).filter(([k])=>!known.has(k)))})});
-  return{tasks,minted}}
+    return normTask({id,text:r.Task,done:/^(done|yes|true|1|x|complete)/i.test(r.Status||''),list:listOf(r.List),at:Number(r.Order)||now+n,added:fromDate(r.Added),updated:r.Updated,extra:Object.fromEntries(Object.entries(r).filter(([k])=>!own.has(k)))})});
+  return{tasks,lists,minted}}
 
 /* ---------- Microsoft sign-in: authorization code + PKCE ---------- */
 class NeedSignIn extends Error{}
@@ -250,22 +317,27 @@ async function graph(path,opt={},tries=0){
   if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.error?.message||'OneDrive returned an error ('+r.status+').')}return r.json()}
 const enc=p=>p.map(encodeURIComponent).join('/');
 const drive={
-  async read(){const m=await graph(`/me/drive/root:/${enc([...FOLDER,FILE])}`);if(!m)return null;
+  async read(known){const m=await graph(`/me/drive/root:/${enc([...FOLDER,FILE])}`);if(!m)return null;
     const r=await fetch(m['@microsoft.graph.downloadUrl'],{cache:'no-store'});if(!r.ok)throw Error('The workbook could not be downloaded.');
-    return{meta:m,...await readXlsx(await r.arrayBuffer())}},
+    return{meta:m,...await readXlsx(await r.arrayBuffer(),known)}},
   async folder(){let parent='/me/drive/root';for(let i=0;i<FOLDER.length;i++){const p=`/me/drive/root:/${enc(FOLDER.slice(0,i+1))}`;
     if(!await graph(p)){try{await graph(parent+(i?':':'')+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER[i],folder:{},'@microsoft.graph.conflictBehavior':'fail'})})}catch(e){if(!(e instanceof Clash))throw e}}parent=p}},
-  async write(tasks,meta){const o={method:'PUT',headers:{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},body:await writeXlsx(tasks)};
+  async write(data,meta){const o={method:'PUT',headers:{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},body:await writeXlsx(data)};
     if(meta){o.headers['If-Match']=meta.eTag;const r=await graph(`/me/drive/items/${encodeURIComponent(meta.id)}/content`,o);if(!r)throw new Clash('The workbook moved.');return r}
     await this.folder();return graph(`/me/drive/root:/${enc([...FOLDER,FILE])}:/content?@microsoft.graph.conflictBehavior=fail`,o)}};
 
 /* ---------- state and sync ---------- */
-// tasks: what is on screen. base: what the workbook held at the last sync, so edits made on both sides can be merged
-const S=Object.assign({tasks:[],base:null,user:null,url:''},store.get('state')||{});
+// tasks and lists: what is on screen. base and baseLists: what the workbook held at the last sync, so edits made on both sides can be merged
+const S=Object.assign({tasks:[],lists:[],base:null,baseLists:null,user:null,url:''},store.get('state')||{});
 if(!store.get('state'))try{ // tasks kept in this browser by the first version of the app
   S.tasks=Object.entries(JSON.parse(localStorage.getItem('synthwave-todo'))||{}).map(([id,v])=>normTask({...v,id})).filter(t=>t.text)}catch{}
+function upgrade(){ // state saved before there were lists
+  if(S.base&&!S.baseLists)S.baseLists=[HOME];
+  if(S.base)S.base=S.base.map(t=>t.list?t:normTask(t));
+  Object.assign(S,tidy(S.tasks.map(t=>t.list?t:normTask(t)),S.lists))}
+upgrade();
 const persist=()=>store.set('state',S);
-const dirty=()=>!S.base||!sameSet(S.tasks,S.base);
+const dirty=()=>!S.base||!sameSet(S.tasks,S.base)||!sameSet(S.lists,S.baseLists);
 let phase='idle',phaseMsg='',running=null,again=false,timer=0,signInError='',code='';
 const setPhase=(p,m='')=>{phase=p;phaseMsg=m;showState()};
 const queue=(ms=1200)=>{clearTimeout(timer);if(auth.acc)timer=setTimeout(sync,ms)};
@@ -274,23 +346,29 @@ function sync(){if(!auth.acc)return Promise.resolve();if(running){again=true;ret
     catch(e){if(e instanceof NeedSignIn)setPhase('signin',e.message);else{setPhase('error',navigator.onLine===false||e instanceof TypeError?'You are offline. Changes are kept on this device and will save when you reconnect.':e.message);queue(45000)}}
     finally{running=null}})().then(()=>{if(again){again=false;return sync()}});return running}
 async function syncOnce(){
-  const user=auth.acc.user;if(S.user&&S.user!==user)Object.assign(S,{tasks:[],base:null,url:''});S.user=user;
-  const start=S.tasks,remote=await drive.read(); // no workbook yet, or it was deleted: write what this device has
-  const merged=remote?mergeList(S.base||[],start,remote.tasks):start;let info=remote?.meta;
-  if(!remote||remote.minted||!sameSet(merged,remote.tasks))info=await drive.write(merged,remote?.meta);
-  S.tasks=mergeList(start,S.tasks,merged);S.base=merged;S.url=info?.webUrl||S.url;
+  const user=auth.acc.user;if(S.user&&S.user!==user)Object.assign(S,{tasks:[],lists:[HOME],base:null,baseLists:null,url:''});S.user=user;
+  const start={tasks:S.tasks,lists:S.lists},remote=await drive.read(S.baseLists||[HOME]); // no workbook yet, or it was deleted: write what this device has
+  let mine=start.lists; // on a new device the untouched starting list must not bring back one that was deleted
+  if(remote&&!S.base)mine=mine.filter(l=>!same(l,HOME)||start.tasks.some(t=>t.list===l.id));
+  const merged=remote?tidy(mergeList(S.base||[],start.tasks,remote.tasks),mergeList(S.baseLists||[],mine,remote.lists)):start;let info=remote?.meta;
+  if(!remote||remote.minted||!sameSet(merged.tasks,remote.tasks)||!sameSet(merged.lists,remote.lists))info=await drive.write(merged,remote?.meta);
+  Object.assign(S,tidy(mergeList(start.tasks,S.tasks,merged.tasks),mergeList(start.lists,S.lists,merged.lists)));
+  S.base=merged.tasks;S.baseLists=merged.lists;S.url=info?.webUrl||S.url;
   persist();render();if(dirty())again=true}
 
 /* ---------- drawing: rows are patched in place, never rebuilt ---------- */
 const $=id=>document.getElementById(id),list=$('list'),rows=new Map();
-let filter='all',toastTimer,undo=[];
+let filter='all',toastTimer,undo=null,tab=store.get('tab'),editing=null,shownTab=null;
 const task=id=>S.tasks.find(t=>t.id===id);
 const fit=t=>{if(t.offsetParent){t.style.height='44px';t.style.height=Math.max(44,t.scrollHeight)+'px'}};
 
 function makeRow(id){
   const li=document.createElement('li');
-  li.innerHTML='<label><input type="checkbox"></label><textarea rows="1" enterkeyhint="done" maxlength="500" aria-label="Edit task"></textarea><button type="button"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>';
+  li.innerHTML='<label><input type="checkbox"></label><textarea rows="1" enterkeyhint="done" maxlength="500" aria-label="Edit task"></textarea><span class="move" title="Move to another list"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg><select></select></span><button type="button"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>';
   const[box,text,del]=[li.querySelector('input'),li.querySelector('textarea'),li.querySelector('button')];
+  const move=li.querySelector('select');
+  move.onchange=()=>{const t=task(id),was=t.list,to=S.lists.find(l=>l.id===move.value);if(!to||to.id===was)return;
+    put([{...t,list:to.id}]);toast('Moved to '+to.name,()=>{const n=task(id);if(n&&S.lists.some(l=>l.id===was))put([{...n,list:was}])})};
   box.onchange=()=>put([{...task(id),done:box.checked}]);
   text.oninput=()=>fit(text);
   text.onkeydown=e=>{
@@ -301,11 +379,30 @@ function makeRow(id){
   del.onclick=()=>removeAll([id]);
   return li}
 
+function drawTabs(){
+  if(!S.lists.some(l=>l.id===tab))tab=S.lists[0].id;
+  const nav=$('lists'),had=nav.contains(document.activeElement)?document.activeElement.dataset:null,scroll=nav.scrollLeft;
+  nav.replaceChildren(...S.lists.flatMap(l=>{const on=l.id===tab,b=document.createElement('button'),left=S.tasks.filter(t=>t.list===l.id&&!t.done).length;
+    b.type='button';b.dataset.tab=l.id;b.textContent=l.name;b.className=on?'on':'';if(on)b.setAttribute('aria-current','true');
+    if(left){const n=document.createElement('span');n.className='n';n.textContent=left;b.append(n)}
+    if(!on)return[b];
+    const e=document.createElement('button');e.type='button';e.className='edit';e.dataset.edit=l.id;e.title='Edit list';e.setAttribute('aria-label','Edit list: '+l.name);
+    e.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.6-7.6 2.5 2.5-7.6 7.6z"/></svg>';
+    return[b,e]}));
+  nav.scrollLeft=scroll;
+  if(had)[...nav.children].find(b=>had.edit?b.dataset.edit:b.dataset.tab===had.tab)?.focus({preventScroll:true});
+  const b=nav.querySelector('.on'),e=b.nextSibling,shape=tab+b.offsetWidth;
+  if(shownTab!==shape){shownTab=shape; // bring the open tab into view, also when its count makes it wider
+    nav.scrollLeft=Math.min(b.offsetLeft-nav.offsetLeft,Math.max(nav.scrollLeft,e.offsetLeft+e.offsetWidth-nav.offsetLeft-nav.clientWidth))}
+  $('new').placeholder='Add to '+S.lists.find(l=>l.id===tab).name}
+function openTab(id){tab=id;store.set('tab',id);render()}
+
 function render(){
-  const all=[...S.tasks].sort(byOrder),ids=new Set(all.map(t=>t.id));
+  drawTabs();
+  const every=[...S.tasks].sort(byOrder),all=every.filter(t=>t.list===tab),ids=new Set(every.map(t=>t.id));
   for(const[id,li]of rows)if(!ids.has(id)){rows.delete(id);li.remove()}
   let shown=0,prev=null;
-  for(const t of all){
+  for(const t of every){
     let li=rows.get(t.id);
     if(!li){li=makeRow(t.id);rows.set(t.id,li);prev?prev.after(li):list.prepend(li)}
     prev=li;
@@ -314,7 +411,9 @@ function render(){
     li.querySelector('button').setAttribute('aria-label','Delete: '+t.text);
     if(document.activeElement!==text)text.value=t.text;
     li.classList.toggle('done',t.done);
-    li.hidden=filter==='todo'?t.done:filter==='done'?!t.done:false;
+    const move=li.querySelector('select');move.parentNode.hidden=S.lists.length<2;move.setAttribute('aria-label','Move to another list: '+t.text);
+    if(document.activeElement!==move)move.replaceChildren(...S.lists.map(l=>new Option(l.name,l.id)));move.value=t.list;
+    li.hidden=t.list!==tab||(filter==='todo'?t.done:filter==='done'?!t.done:false);
     if(!li.hidden){shown++;fit(text)}}
   const left=all.filter(t=>!t.done).length;
   $('count').textContent=left+(left===1?' task left':' tasks left');
@@ -322,7 +421,7 @@ function render(){
   $('empty').hidden=shown>0;
   $('empty').textContent=!all.length?(auth.acc&&!S.base?'Loading your list…':'Nothing here yet. Add your first task above.')
     :filter==='done'?'Nothing done yet.':'All done. Enjoy the sunset.';
-  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
+  for(const b of document.querySelectorAll('#filter button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
   showState()}
 
 function showState(){
@@ -339,22 +438,46 @@ function showState(){
   $('codeline').hidden=!code||!!OWNER;$('code').textContent=code}
 
 /* ---------- changes and controls ---------- */
-function commit(tasks){S.tasks=tasks;persist();render();queue();showState()}
-function put(list){const m=new Map(S.tasks.map(t=>[t.id,t]));
-  for(const t of list)m.set(t.id,normTask({...t,updated:new Date().toISOString()}));commit([...m.values()])}
-function removeAll(ids){
-  undo=S.tasks.filter(t=>ids.includes(t.id));
-  commit(S.tasks.filter(t=>!ids.includes(t.id)));
-  $('toast').firstElementChild.textContent=ids.length===1?'Task deleted':ids.length+' tasks deleted';
-  $('toast').hidden=false;
+function commit(tasks,lists=S.lists){Object.assign(S,tidy(tasks,lists));persist();render();queue();showState()}
+const stamp=()=>new Date().toISOString();
+const upsert=(all,some,norm)=>{const m=new Map(all.map(x=>[x.id,x]));for(const x of some){const n=norm({...x,updated:stamp()});m.set(n.id,n)}return[...m.values()]};
+const put=(tasks,lists=[])=>commit(upsert(S.tasks,tasks,normTask),upsert(S.lists,lists,normList));
+function toast(msg,back){undo=back;$('toast').firstElementChild.textContent=msg;$('toast').hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,7000)}
-$('toast').lastElementChild.onclick=()=>{put(undo);undo=[];$('toast').hidden=true};
-$('clear').onclick=()=>removeAll(S.tasks.filter(t=>t.done).map(t=>t.id));
+$('toast').lastElementChild.onclick=()=>{undo?.();undo=null;$('toast').hidden=true};
+function removeAll(ids){
+  const gone=S.tasks.filter(t=>ids.includes(t.id));
+  commit(S.tasks.filter(t=>!ids.includes(t.id)));
+  toast(ids.length===1?'Task deleted':ids.length+' tasks deleted',()=>put(gone))}
+$('clear').onclick=()=>removeAll(S.tasks.filter(t=>t.done&&t.list===tab).map(t=>t.id));
+
+$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.edit?openList(b.dataset.edit):openTab(b.dataset.tab)};
+$('newlist').onclick=()=>openList(null);
+function openList(id){
+  editing=id;const l=S.lists.find(l=>l.id===id);
+  $('dlgtitle').textContent=l?'Edit list':'New list';$('savelist').textContent=l?'Save':'Create list';
+  $('listname').value=l?l.name:'';$('listerr').hidden=true;$('dellist').hidden=!l||S.lists.length<2;
+  $('dlg').showModal();$('listname').focus();if(l)$('listname').select()}
+$('cancel').onclick=()=>$('dlg').close();
+$('listform').onsubmit=e=>{
+  e.preventDefault();const name=line($('listname').value).slice(0,40),old=S.lists.find(l=>l.id===editing);
+  const err=!name?'Give the list a name.':S.lists.some(l=>l.id!==editing&&key(l.name)===key(name))?'You already have a list with that name.':'';
+  $('listerr').textContent=err;$('listerr').hidden=!err;if(err)return;
+  $('dlg').close();
+  if(old){if(name!==old.name)put([],[{...old,name}]);return}
+  const id=uid();filter='all';tab=id;store.set('tab',id);
+  put([],[{id,name,at:Math.max(Date.now(),...S.lists.map(l=>l.at+1))}]);$('new').focus()};
+$('dellist').onclick=()=>{
+  const l=S.lists.find(l=>l.id===editing);$('dlg').close();if(!l||S.lists.length<2)return;
+  const gone=S.tasks.filter(t=>t.list===l.id),i=S.lists.indexOf(l);
+  tab=(S.lists[i-1]||S.lists[i+1]).id;store.set('tab',tab);
+  commit(S.tasks.filter(t=>t.list!==l.id),S.lists.filter(x=>x!==l));
+  toast(l.name+' deleted'+(gone.length?' with '+gone.length+(gone.length===1?' task':' tasks'):''),()=>{tab=l.id;store.set('tab',tab);put(gone,[l])})};
 $('add').onsubmit=e=>{
   e.preventDefault();const text=line($('new').value);
-  if(text){if(filter==='done')filter='all';put([{text,done:false,at:Math.max(Date.now(),...S.tasks.map(t=>t.at+1))}])}
+  if(text){if(filter==='done')filter='all';put([{text,done:false,list:tab,at:Math.max(Date.now(),...S.tasks.map(t=>t.at+1))}])}
   $('new').value='';$('new').focus()};
-document.querySelector('nav').onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;render()}};
+$('filter').onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;render()}};
 async function signIn(){const b=auth.blocked();if(b){signInError=b;return showState()}await auth.start(auth.acc?.email)}
 $('act').onclick=()=>!auth.acc||phase==='signin'?signIn():sync();
 $('signout').onclick=()=>{
@@ -364,7 +487,7 @@ let width=0;
 new ResizeObserver(()=>{if(list.clientWidth!==width){width=list.clientWidth;list.querySelectorAll('textarea').forEach(fit)}}).observe(list);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(auth.acc&&dirty())sync()}else queue(0)});
 addEventListener('online',()=>queue(0));
-addEventListener('storage',e=>{if(e.key==='todo.state'&&e.newValue){Object.assign(S,JSON.parse(e.newValue));render()}});
+addEventListener('storage',e=>{if(e.key==='todo.state'&&e.newValue){Object.assign(S,JSON.parse(e.newValue));upgrade();render()}});
 
 (async()=>{render();try{await auth.finish()}catch(e){signInError=e.message}
   if(auth.acc&&crypto.subtle){code=await codeOf(auth.acc.user);
