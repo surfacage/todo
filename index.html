@@ -49,20 +49,31 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 #new::placeholder{color:var(--soft)}
 #add button{height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--pink);color:#23052f;font-weight:600}
 #add button:hover{background:#ff7cc6}
-#tabs{display:flex;background:#150830;border-bottom:1px solid var(--line)}
-#lists{display:flex;overflow-x:auto;scrollbar-width:none}
+#tabs{padding-top:8px;background:#150830}
+/* rows of tabs: each row stands on a line, and the open tab's row has a pink one */
+#lists{--row:46px;--open:0px;position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;max-height:calc(var(--row)*3);padding:0 14px;overflow:hidden auto;scrollbar-width:none;
+background:linear-gradient(var(--pink),var(--pink)) 0 calc(var(--open) + var(--row) - 2px)/100% 2px no-repeat local,repeating-linear-gradient(transparent 0 calc(var(--row) - 2px),var(--line) 0 var(--row)) local}
 #lists::-webkit-scrollbar{display:none}
-#lists button,#newlist{flex:none;min-height:50px;background:none;border:0;color:var(--soft)}
-#lists button{padding:0 16px;white-space:nowrap}
-#lists button:focus-visible,#newlist:focus-visible{outline-offset:-3px}
-#lists button:hover,#newlist:hover{color:var(--ink)}
-#lists .on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--pink)}
-#lists .edit{padding:0 14px 0 2px;color:var(--soft);box-shadow:inset 0 3px var(--pink);background:var(--panel);display:grid;place-items:center;min-width:40px}
-#lists .n{margin-left:8px;color:var(--cyan);font-size:14px;font-weight:600}
-#newlist{width:50px;display:grid;place-items:center;color:var(--cyan)}
+#tabs.more #lists{-webkit-mask:linear-gradient(#000 calc(100% - 26px),#0005);mask:linear-gradient(#000 calc(100% - 26px),#0005)}
+.tab,#newlist{flex:none;height:46px;background:none;border:2px solid transparent;border-bottom:0;color:var(--soft)}
+.tab{position:relative;display:flex;align-items:center;max-width:100%;padding:0 14px;white-space:nowrap;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab .t{overflow:hidden;text-overflow:ellipsis}
+.tab .n{margin-left:8px;color:var(--cyan);font-size:14px;font-weight:600}
+.tab:hover,#newlist:hover{color:var(--ink)}
+.tab:focus-visible,#newlist:focus-visible{outline-offset:-5px;border-radius:12px}
+.tab.on{z-index:1;background:var(--panel);border-color:var(--pink);border-radius:13px 13px 0 0;color:var(--ink)}
+.tab.on::before,.tab.on::after{content:"";position:absolute;bottom:0;width:12px;height:12px;border:solid var(--pink);border-width:0 2px 2px 0;border-bottom-right-radius:12px;box-shadow:5px 5px 0 var(--panel);clip-path:inset(0 -2px 0 0)}
+.tab.on::before{right:100%}
+.tab.on::after{left:100%;transform:scaleX(-1)}
+.tab.held{opacity:.35}
+.tab.ghost{position:fixed;z-index:5;margin:0;pointer-events:none;background:var(--panel);border:2px solid var(--cyan);border-radius:12px;color:var(--ink);box-shadow:0 10px 24px #000a;transform:scale(1.06)}
+.tab.ghost::before,.tab.ghost::after{display:none}
+.dragging,.dragging *{cursor:grabbing!important}
+#newlist{width:46px;order:9999;display:grid;place-items:center;color:var(--cyan)}
 #filter{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
 #filter button,.foot button,#toast button{min-height:44px;padding:0 12px;background:none;border:0;border-radius:8px;color:var(--soft)}
 #filter button:hover,.foot button:hover{color:var(--ink)}
+#editlist{margin-left:auto;width:46px;display:grid;place-items:center}
 #filter [aria-pressed=true]{color:var(--cyan);font-weight:600;box-shadow:inset 0 -2px var(--cyan)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:flex-start;padding:6px 8px;border-bottom:1px solid #3f2170}
@@ -87,6 +98,9 @@ li button:hover{color:var(--pink)}
 #listerr{margin:10px 0 0;color:var(--sun);font-size:15px}
 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .acts button{min-height:46px;padding:0 14px;background:none;border:0;border-radius:8px;color:var(--soft);white-space:nowrap}
+.order{display:flex;gap:8px;margin-top:12px}
+.order button{flex:1;min-height:46px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.order button:disabled{color:var(--soft);opacity:.5;cursor:default}
 #dellist{margin-right:auto;color:var(--sun)}
 #savelist{background:var(--pink);color:#23052f;font-weight:600;padding:0 20px}
 #empty{margin:0;padding:38px 20px;text-align:center;color:var(--soft)}
@@ -108,10 +122,12 @@ button,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :root{--h:190px}
 main{width:min(620px,100% - 20px);padding:126px 0 88px}
 .app{overflow:clip}
-.bar{position:sticky;top:0;z-index:1;background:var(--panel)}
-#add{padding:10px}
+.bar{display:contents}
+#add{position:sticky;top:0;z-index:2;padding:10px;background:var(--panel)}
+.tab{padding:0 11px}
 #filter{padding:4px 6px}
 #filter button{flex:1;min-height:48px}
+#filter #editlist{flex:none;width:48px;padding:0}
 li{padding:4px 2px}
 li label,li button{width:48px;height:48px}
 .move{height:48px}
@@ -123,10 +139,10 @@ li textarea{margin-top:2px}
 </style>
 <div class="app">
 <div class="bar">
-<div id="tabs"><nav id="lists" aria-label="Lists"></nav><button id="newlist" type="button" aria-label="New list" title="New list"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg></button></div>
+<div id="tabs"><nav id="lists" aria-label="Lists"><button id="newlist" type="button" aria-label="New list" title="New list"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg></button></nav></div>
 <form id="add"><input id="new" aria-label="New task" placeholder="Add a task" autocomplete="off" enterkeyhint="done" maxlength="500"><button>Add</button></form>
 </div>
-<nav id="filter" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To do</button><button data-f="done" aria-pressed="false">Done</button></nav>
+<nav id="filter" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To do</button><button data-f="done" aria-pressed="false">Done</button><button id="editlist" type="button" title="Edit list"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.6-7.6 2.5 2.5-7.6 7.6z"/></svg></button></nav>
 <ul id="list"></ul>
 <p id="empty">Loading your list…</p>
 <div class="foot"><span id="count" aria-live="polite"></span><button id="clear" hidden>Clear done</button></div>
@@ -141,6 +157,7 @@ li textarea{margin-top:2px}
 <dialog id="dlg" aria-labelledby="dlgtitle"><form id="listform">
 <h2 id="dlgtitle"></h2>
 <input id="listname" aria-label="List name" placeholder="Shopping, House, Messages" maxlength="40" autocomplete="off" enterkeyhint="done">
+<div class="order" id="order"><button id="earlier" type="button">Move earlier</button><button id="later" type="button">Move later</button></div>
 <p id="listerr" role="alert" hidden></p>
 <div class="acts"><button id="dellist" type="button">Delete list</button><button id="cancel" type="button">Cancel</button><button id="savelist"></button></div>
 </form></dialog>
@@ -380,22 +397,26 @@ function makeRow(id){
   del.onclick=()=>removeAll([id]);
   return li}
 
+const tabbar=$('lists'),newlist=$('newlist');
+let drag=null;
 function drawTabs(){
   if(!S.lists.some(l=>l.id===tab))tab=S.lists[0].id;
-  const nav=$('lists'),had=nav.contains(document.activeElement)?document.activeElement.dataset:null,scroll=nav.scrollLeft;
-  nav.replaceChildren(...S.lists.flatMap(l=>{const on=l.id===tab,b=document.createElement('button'),left=S.tasks.filter(t=>t.list===l.id&&!t.done).length;
-    b.type='button';b.dataset.tab=l.id;b.textContent=l.name;b.className=on?'on':'';if(on)b.setAttribute('aria-current','true');
+  const name=S.lists.find(l=>l.id===tab).name;
+  $('new').placeholder='Add to '+name;$('editlist').setAttribute('aria-label','Edit list: '+name);
+  if(drag?.ghost)return; // redrawn when the tab is dropped
+  const at=document.activeElement,had=at===newlist?'+':tabbar.contains(at)?at.dataset.tab:null,scroll=tabbar.scrollTop;
+  tabbar.replaceChildren(...S.lists.map(l=>{const on=l.id===tab,b=document.createElement('button'),left=S.tasks.filter(t=>t.list===l.id&&!t.done).length;
+    b.type='button';b.dataset.tab=l.id;b.className=on?'tab on':'tab';if(on)b.setAttribute('aria-current','true');
+    const t=document.createElement('span');t.className='t';t.textContent=l.name;b.append(t);
     if(left){const n=document.createElement('span');n.className='n';n.textContent=left;b.append(n)}
-    if(!on)return[b];
-    const e=document.createElement('button');e.type='button';e.className='edit';e.dataset.edit=l.id;e.title='Edit list';e.setAttribute('aria-label','Edit list: '+l.name);
-    e.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.6-7.6 2.5 2.5-7.6 7.6z"/></svg>';
-    return[b,e]}));
-  nav.scrollLeft=scroll;
-  if(had)[...nav.children].find(b=>had.edit?b.dataset.edit:b.dataset.tab===had.tab)?.focus({preventScroll:true});
-  const b=nav.querySelector('.on'),e=b.nextSibling,shape=tab+b.offsetWidth;
-  if(shownTab!==shape){shownTab=shape; // bring the open tab into view, also when its count makes it wider
-    nav.scrollLeft=Math.min(b.offsetLeft-nav.offsetLeft,Math.max(nav.scrollLeft,e.offsetLeft+e.offsetWidth-nav.offsetLeft-nav.clientWidth))}
-  $('new').placeholder='Add to '+S.lists.find(l=>l.id===tab).name}
+    return b}),newlist);
+  tabbar.scrollTop=scroll;
+  if(had)(had==='+'?newlist:[...tabbar.children].find(b=>b.dataset.tab===had))?.focus({preventScroll:true});
+  const on=tabbar.querySelector('.on');
+  if(shownTab!==tab){shownTab=tab;tabbar.scrollTop=Math.min(on.offsetTop,Math.max(scroll,on.offsetTop+on.offsetHeight-tabbar.clientHeight))} // bring the open tab into view
+  placeLine()}
+function placeLine(){const on=tabbar.querySelector('.on');if(on)tabbar.style.setProperty('--open',on.offsetTop+'px');
+  $('tabs').classList.toggle('more',tabbar.scrollHeight-tabbar.clientHeight-tabbar.scrollTop>6)}
 function openTab(id){tab=id;store.set('tab',id);render()}
 
 function render(){
@@ -422,7 +443,7 @@ function render(){
   $('empty').hidden=shown>0;
   $('empty').textContent=!all.length?(auth.acc&&!S.base?'Loading your list…':'Nothing here yet. Add your first task above.')
     :filter==='done'?'Nothing done yet.':'All done. Enjoy the sunset.';
-  for(const b of document.querySelectorAll('#filter button'))b.setAttribute('aria-pressed',b.dataset.f===filter);
+  for(const b of document.querySelectorAll('#filter [data-f]'))b.setAttribute('aria-pressed',b.dataset.f===filter);
   showState()}
 
 function showState(){
@@ -452,13 +473,63 @@ function removeAll(ids){
   toast(ids.length===1?'Task deleted':ids.length+' tasks deleted',()=>put(gone))}
 $('clear').onclick=()=>removeAll(S.tasks.filter(t=>t.done&&t.list===tab).map(t=>t.id));
 
-$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.edit?openList(b.dataset.edit):openTab(b.dataset.tab)};
-$('newlist').onclick=()=>openList(null);
+// `at` sets the order of the tabs too, so moving a tab normally changes only that one
+function moveList(ids,id){
+  const by=new Map(S.lists.map(l=>[l.id,l])),order=ids.filter(x=>by.has(x)).map(x=>by.get(x));
+  for(const l of S.lists)if(!order.includes(l))order.push(l); // added on another device meanwhile
+  const i=order.findIndex(l=>l.id===id);if(i<0||order.every((l,n)=>l===S.lists[n]))return;
+  const a=order[i-1]?.at??0,b=order[i+1]?.at,at=b==null?a+1:(a+b)/2;
+  if(at>a&&(b==null||at<b))put([],[{...order[i],at}]);
+  else put([],order.map((l,n)=>({...l,at:(n+1)*1000}))) // no room left between the two
+}
+/* drag a tab: hold it first on a touch screen, so that swiping still scrolls the page */
+const HOLD=280;let dropped=0;
+function pickUp(){
+  const{el,x,y}=drag,r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  clearTimeout(drag.timer);g.classList.add('ghost');g.removeAttribute('data-tab');g.setAttribute('aria-hidden','true');
+  Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});document.body.append(g);
+  Object.assign(drag,{ghost:g,dx:x-r.left,dy:y-r.top,ids:S.lists.map(l=>l.id)});
+  el.classList.add('held');document.documentElement.classList.add('dragging')}
+function dragTo(x,y){
+  const g=drag.ghost,box=tabbar.getBoundingClientRect();g.style.left=x-drag.dx+'px';g.style.top=y-drag.dy+'px';
+  if(y<box.top+14)tabbar.scrollTop-=8;else if(y>box.bottom-14)tabbar.scrollTop+=8;
+  let best=null,near=Infinity; // the closest other tab, judging the row first
+  for(const el of tabbar.querySelectorAll('.tab')){if(el===drag.el)continue;const r=el.getBoundingClientRect();
+    const far=Math.max(r.top-y,0,y-r.bottom)*100+Math.max(r.left-x,0,x-r.right);if(far<near){near=far;best={id:el.dataset.tab,after:x>r.left+r.width/2}}}
+  if(!best)return;const own=drag.el.getBoundingClientRect();
+  if(near>0&&y>=own.top&&y<=own.bottom&&x>=own.left&&x<=own.right)return; // already there
+  const ids=drag.ids.filter(id=>id!==drag.id);ids.splice(ids.indexOf(best.id)+(best.after?1:0),0,drag.id);
+  if(same(ids,drag.ids))return;drag.ids=ids;
+  for(const el of tabbar.querySelectorAll('.tab'))el.style.order=ids.indexOf(el.dataset.tab); // the elements stay put, so the touch is not lost
+  placeLine()}
+function endDrag(keep){
+  if(!drag)return;const d=drag;clearTimeout(d.timer);drag=null;if(!d.ghost)return;
+  d.ghost.remove();document.documentElement.classList.remove('dragging');dropped=Date.now();
+  if(keep)moveList(d.ids,d.id);render()}
+tabbar.addEventListener('pointerdown',e=>{const el=e.target.closest('.tab');if(!el||e.button||drag||S.lists.length<2)return;
+  const touch=e.pointerType!=='mouse';drag={el,id:el.dataset.tab,x:e.clientX,y:e.clientY,pointer:e.pointerId,touch};
+  if(touch)drag.timer=setTimeout(pickUp,HOLD)});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;
+  if(!drag.ghost){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;if(drag.touch)return endDrag();pickUp()}
+  dragTo(e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pointer)endDrag(true)});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pointer)endDrag()});
+addEventListener('keydown',e=>{if(e.key==='Escape')endDrag()});
+tabbar.addEventListener('touchmove',e=>{if(drag?.ghost&&e.cancelable)e.preventDefault()},{passive:false});
+tabbar.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()});
+tabbar.addEventListener('scroll',placeLine,{passive:true});
+tabbar.onclick=e=>{const b=e.target.closest('.tab');if(b&&Date.now()-dropped>300)openTab(b.dataset.tab)};
+newlist.onclick=()=>openList(null);
+$('editlist').onclick=()=>openList(tab);
+function step(by){const ids=S.lists.map(l=>l.id),i=ids.indexOf(editing),to=i+by;if(i<0||to<0||to>=ids.length)return;
+  ids.splice(to,0,ids.splice(i,1)[0]);moveList(ids,editing);showOrder()}
+function showOrder(){const i=S.lists.findIndex(l=>l.id===editing);$('order').hidden=i<0||S.lists.length<2;$('earlier').disabled=i===0;$('later').disabled=i===S.lists.length-1}
+$('earlier').onclick=()=>step(-1);$('later').onclick=()=>step(1);
 function openList(id){
   editing=id;const l=S.lists.find(l=>l.id===id);
   $('dlgtitle').textContent=l?'Edit list':'New list';$('savelist').textContent=l?'Save':'Create list';
   $('listname').value=l?l.name:'';$('listerr').hidden=true;$('dellist').hidden=!l||S.lists.length<2;
-  $('dlg').showModal();$('listname').focus();if(l)$('listname').select()}
+  showOrder();$('dlg').showModal();$('listname').focus();if(l)$('listname').select()}
 $('cancel').onclick=()=>$('dlg').close();
 $('listform').onsubmit=e=>{
   e.preventDefault();const name=line($('listname').value).slice(0,40),old=S.lists.find(l=>l.id===editing);
@@ -486,6 +557,7 @@ $('signout').onclick=()=>{
   clearTimeout(timer);store.del('auth');store.set('state',{});location.reload()};
 let width=0;
 new ResizeObserver(()=>{if(list.clientWidth!==width){width=list.clientWidth;list.querySelectorAll('textarea').forEach(fit)}}).observe(list);
+new ResizeObserver(placeLine).observe(tabbar);document.fonts?.ready.then(placeLine);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(auth.acc&&dirty())sync()}else queue(0)});
 addEventListener('online',()=>queue(0));
 addEventListener('storage',e=>{if(e.key==='todo.state'&&e.newValue){Object.assign(S,JSON.parse(e.newValue));upgrade();render()}});
