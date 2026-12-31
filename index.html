@@ -85,11 +85,6 @@ li textarea{flex:1;height:44px;padding:9px 6px;background:none;border:0;border-r
 li.done textarea{color:var(--soft);text-decoration:line-through}
 li button{flex:none;width:44px;height:44px;background:none;border:0;border-radius:8px;color:var(--soft);display:grid;place-items:center}
 li button:hover{color:var(--pink)}
-.move{flex:none;position:relative;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);border-radius:8px}
-.move:hover{color:var(--cyan)}
-.move:focus-within{outline:2px solid var(--cyan);outline-offset:-2px}
-.move select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.move option{background:#150830;color:var(--ink)}
 #dlg{width:min(420px,100% - 32px);padding:22px;background:var(--panel);color:var(--ink);border:2px solid var(--pink);border-radius:14px;box-shadow:0 0 26px #ff4fb066}
 #dlg::backdrop{background:#0b0420cc}
 #dlg h2{margin:0 0 14px;font-size:20px;line-height:1.3}
@@ -130,7 +125,6 @@ main{width:min(620px,100% - 20px);padding:126px 0 88px}
 #filter #editlist{flex:none;width:48px;padding:0}
 li{padding:4px 2px}
 li label,li button{width:48px;height:48px}
-.move{height:48px}
 li textarea{margin-top:2px}
 .foot button{min-height:48px}
 #toast{left:10px;right:10px;bottom:12px;transform:none;max-width:none;justify-content:space-between}
@@ -382,11 +376,8 @@ const fit=t=>{if(t.offsetParent){t.style.height='44px';t.style.height=Math.max(4
 
 function makeRow(id){
   const li=document.createElement('li');
-  li.innerHTML='<label><input type="checkbox"></label><textarea rows="1" enterkeyhint="done" maxlength="500" aria-label="Edit task"></textarea><span class="move" title="Move to another list"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg><select></select></span><button type="button"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>';
+  li.innerHTML='<label><input type="checkbox"></label><textarea rows="1" enterkeyhint="done" maxlength="500" aria-label="Edit task"></textarea><button type="button"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>';
   const[box,text,del]=[li.querySelector('input'),li.querySelector('textarea'),li.querySelector('button')];
-  const move=li.querySelector('select');
-  move.onchange=()=>{const t=task(id),was=t.list,to=S.lists.find(l=>l.id===move.value);if(!to||to.id===was)return;
-    put([{...t,list:to.id}]);toast('Moved to '+to.name,()=>{const n=task(id);if(n&&S.lists.some(l=>l.id===was))put([{...n,list:was}])})};
   box.onchange=()=>put([{...task(id),done:box.checked}]);
   text.oninput=()=>fit(text);
   text.onkeydown=e=>{
@@ -433,8 +424,6 @@ function render(){
     li.querySelector('button').setAttribute('aria-label','Delete: '+t.text);
     if(document.activeElement!==text)text.value=t.text;
     li.classList.toggle('done',t.done);
-    const move=li.querySelector('select');move.parentNode.hidden=S.lists.length<2;move.setAttribute('aria-label','Move to another list: '+t.text);
-    if(document.activeElement!==move)move.replaceChildren(...S.lists.map(l=>new Option(l.name,l.id)));move.value=t.list;
     li.hidden=t.list!==tab||(filter==='todo'?t.done:filter==='done'?!t.done:false);
     if(!li.hidden){shown++;fit(text)}}
   const left=all.filter(t=>!t.done).length;
