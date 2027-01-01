@@ -25,7 +25,7 @@ button{cursor:pointer}
 .floor{position:absolute;top:var(--h);left:0;right:0;bottom:0;overflow:hidden;perspective:260px;perspective-origin:50% 0;border-top:2px solid var(--pink);box-shadow:0 0 28px var(--pink)}
 .floor i{position:absolute;top:0;left:-100%;width:300%;height:1400px;transform-origin:50% 0;transform:rotateX(68deg);background:repeating-linear-gradient(90deg,#d43a9f 0 2px,transparent 2px 70px) 50% 0,repeating-linear-gradient(#d43a9f 0 2px,transparent 2px 70px)}
 .floor::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#170a3399 60%,var(--night))}
-main{width:min(620px,100% - 32px);margin:0 auto;padding:236px 0 72px}
+main{width:min(620px,100% - 32px);margin:0 auto;padding:14px 0 72px}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 </style>
 <div class="scene" aria-hidden="true">
@@ -41,6 +41,16 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 </div>
 <main>
 <h1>To-do</h1>
+<div id="top">
+<div id="sync"><span id="state" role="status"></span><button id="act" hidden></button></div>
+<details id="account" hidden><summary aria-label="Account" title="Account"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17c.8-3.2 3.3-4.8 6.5-4.8s5.7 1.6 6.5 4.8"/></svg></summary>
+<div class="menu">
+<p id="who"></p>
+<p id="codeline" hidden>Account code: <code id="code"></code></p>
+<p class="links"><a id="book" target="_blank" rel="noopener" hidden>Open workbook</a><button id="signout">Sign out</button></p>
+</div>
+</details>
+</div>
 
 <style>
 .app{background:var(--panel);border:2px solid var(--pink);border-radius:14px;box-shadow:0 0 26px #ff4fb066,0 18px 40px #0008;overflow:hidden}
@@ -100,11 +110,19 @@ li button:hover{color:var(--pink)}
 #savelist{background:var(--pink);color:#23052f;font-weight:600;padding:0 20px}
 #empty{margin:0;padding:38px 20px;text-align:center;color:var(--soft)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:52px;padding:4px 8px 4px 18px;color:var(--soft);font-size:15px}
-#sync{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:6px 8px 6px 18px;min-height:56px;border-radius:10px;background:var(--night);color:var(--soft);font-size:15px}
-#sync.warn{color:var(--sun)}
-#act{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--cyan);border-radius:8px;background:none;color:var(--cyan);font-weight:600}
-#account{margin:8px 0 0;padding:0 18px;border-radius:10px;background:var(--night);color:var(--soft);font-size:15px}
-#account summary{min-height:44px;line-height:44px;cursor:pointer}
+/* sits in the sky above the list; a long message pushes the list down instead of covering it */
+#top{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;min-height:222px}
+#sync{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:#170a33e6;color:var(--soft);font-size:15px;line-height:1.35}
+#sync::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#sync.warn{padding-right:0;color:var(--sun)}
+#sync.warn::before{background:var(--sun);box-shadow:0 0 8px var(--sun)}
+#sync.warn #state{padding:6px 0}
+#act{flex:none;align-self:stretch;min-height:42px;padding:0 16px;border:0;border-left:1px solid var(--line);border-radius:0 21px 21px 0;background:none;color:var(--cyan);font-weight:600}
+#account{position:relative;flex:none;color:var(--soft);font-size:15px}
+#account summary{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#170a33e6;cursor:pointer;list-style:none}
+#account summary::-webkit-details-marker{display:none}
+#account summary:hover,#account[open] summary{color:var(--ink);border-color:var(--cyan)}
+#account .menu{position:absolute;z-index:4;top:52px;right:0;width:min(340px,100vw - 20px);padding:14px 18px 4px;border:1px solid var(--cyan);border-radius:12px;background:#150830;box-shadow:0 12px 30px #000a}
 #account p{margin:0 0 10px;overflow-wrap:anywhere}
 #account code{color:var(--ink);user-select:all}
 .links{display:flex;gap:20px;align-items:center}
@@ -115,7 +133,8 @@ li button:hover{color:var(--pink)}
 button,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:600px),(max-height:500px){
 :root{--h:190px}
-main{width:min(620px,100% - 20px);padding:126px 0 88px}
+main{width:min(620px,100% - 20px);padding:10px 0 88px}
+#top{min-height:116px}
 .app{overflow:clip}
 .bar{display:contents}
 #add{position:sticky;top:0;z-index:2;padding:10px;background:var(--panel)}
@@ -141,12 +160,6 @@ li textarea{margin-top:2px}
 <p id="empty">Loading your list…</p>
 <div class="foot"><span id="count" aria-live="polite"></span><button id="clear" hidden>Clear done</button></div>
 </div>
-<div id="sync"><span id="state" role="status"></span><button id="act" hidden></button></div>
-<details id="account" hidden><summary>Account</summary>
-<p id="who"></p>
-<p id="codeline" hidden>Account code: <code id="code"></code></p>
-<p class="links"><a id="book" target="_blank" rel="noopener" hidden>Open workbook</a><button id="signout">Sign out</button></p>
-</details>
 </main>
 <dialog id="dlg" aria-labelledby="dlgtitle"><form id="listform">
 <h2 id="dlgtitle"></h2>
@@ -541,6 +554,8 @@ $('add').onsubmit=e=>{
 $('filter').onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;render()}};
 async function signIn(){const b=auth.blocked();if(b){signInError=b;return showState()}await auth.start(auth.acc?.email)}
 $('act').onclick=()=>!auth.acc||phase==='signin'?signIn():sync();
+addEventListener('click',e=>{if(!$('account').contains(e.target))$('account').open=false});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('account').open){$('account').open=false;$('account').querySelector('summary').focus()}});
 $('signout').onclick=()=>{
   if(dirty()&&!confirm('Some changes have not reached OneDrive and will be lost. Sign out anyway?'))return;
   clearTimeout(timer);store.del('auth');store.set('state',{});location.reload()};
